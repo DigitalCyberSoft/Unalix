@@ -29,10 +29,10 @@ jobs:
         COUNT=$(python -c "import json; print(len(json.load(open('unalix/package_data/rulesets/data.min.json'))['providers']))")
         echo "count=$COUNT" >> $GITHUB_OUTPUT
 
-    - name: Update submodule to latest upstream
-      run: git -C external/clearurls-rules pull origin master
-
-    - name: Copy updated rules
+    # The script runs `git submodule update --remote`, which fetches and checks
+    # out upstream master. Don't use `git pull` here: actions/checkout clones
+    # submodules shallow, so pull sees "divergent branches" and fails.
+    - name: Update submodule and copy rules
       run: python external/update_rules_file.py
 
     - name: Check for changes
